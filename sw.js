@@ -2,7 +2,7 @@
 //  LEXENFITNESS — Service Worker
 //  IMPORTANT: Bump CACHE_NAME with every deploy
 // ═══════════════════════════════════════════
-const CACHE_NAME = 'lexen-v1.32.4';
+const CACHE_NAME = 'lexen-v1.33.0';
 const STATIC_ASSETS = [
   '/lexenfitness/',
   '/lexenfitness/index.html',
@@ -11,6 +11,7 @@ const STATIC_ASSETS = [
   '/lexenfitness/app.js',
   '/lexenfitness/nutrition.js',
   '/lexenfitness/chat.js',
+  '/lexenfitness/event.js',
   '/lexenfitness/manifest.json',
   '/lexenfitness/icons/logo-mark.svg',
   '/lexenfitness/fonts/chakra-petch-latin-500-normal.woff2',

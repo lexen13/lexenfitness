@@ -519,6 +519,7 @@ function initApp(){
     ensureRedGate().catch(e=>console.warn(e));
     ensureBlueGate().then(g=>{if(g&&currentPage==='missions')renderMissions()}).catch(e=>console.warn(e));
     checkTitles(true).catch(e=>console.warn(e));
+    try{if(typeof nyInit==='function')nyInit()}catch(e){console.warn(e)}
     // First-time training goal prompt — for users who haven't set it yet
     if(userData.weeklyTrainingGoal===undefined||userData.weeklyTrainingGoal===null){
       setTimeout(()=>openTrainingGoalPrompt(true),1200);
@@ -706,6 +707,7 @@ function switchSubTab(page,tab){
   if(tab==='mystats')renderProfile();
   if(tab==='updates')renderUpdatesTab();if(tab==='library')renderLibrary();if(tab==='badges')renderAchievements();if(tab==='shop')renderShop();
   if(tab==='trainer')renderTrainerDashboard();
+  if(tab==='vows'&&typeof renderVowsPage==='function')renderVowsPage();
   if(tab==='activity')renderGuildActivity();if(tab==='messages')renderChatPage();
 }
 function updateTrainerTab(){
@@ -781,6 +783,8 @@ function renderMissions(){
     <span class="gold">${allDone?`Bonus earned: +${xpOf(50)} XP`:`All ${missions.length}: +${xpOf(50)} XP`}</span></div>`;
   if(softCapped){const t=getAvailableTrial();q+=`<div class="hq-cap">Trial active. XP is at 25% until you pass ${esc(t?dayLabel(t.trial.name):'your trial')}.</div>`}
   h+=sysWin(q,'hq');
+  // ── New Year's event (v1.33) ──
+  if(typeof nyHomeCardHtml==='function')h+=nyHomeCardHtml();
   // ── Start the next workout ──
   const nd=nextProgramDay();
   const sesDay=sessionActive?(userData.program||[]).find(d=>d.id===sessionDayId):null;
@@ -816,7 +820,11 @@ function renderMissions(){
   // ── Class track ──
   h+=renderProgressionTrack();
   $('missionsContent').innerHTML=h;
+  nyTickSoon();
 }
+// Vow progress is checked a moment after Home or Profile redraws (after most logging)
+let nyTickT=null;
+function nyTickSoon(){if(typeof vowTick!=='function')return;clearTimeout(nyTickT);nyTickT=setTimeout(()=>vowTick(),1500)}
 async function completeMission(mid){
   const today=getTodayStr();const missions=getDailyMissions(today,userData.class);
   let completed=userData.missionsCompleted[today]||[];
@@ -1964,6 +1972,7 @@ function renderDevTools(){
       <button class="dev-btn" style="color:var(--red)" onclick="devDemoteTrainer()">Demote Trainer</button>
       <button class="dev-btn" style="color:var(--cyan)" onclick="devRepairTrainerCode()">Repair Trainer Code</button>
     </div>
+    ${typeof devNyRow==='function'?devNyRow():''}
   </div>`;
 }
 async function devSetXP(xp){
@@ -2885,6 +2894,7 @@ function renderAchievements(){
     {name:'Cardio',test:a=>a.id.startsWith('cardio_')},
     {name:'Rank',test:a=>a.id.startsWith('rank_')||a.id.startsWith('xp_')},
     {name:'Steps',test:a=>a.id.startsWith('steps_')&&!a.secret},
+    {name:'Events',test:a=>a.id.startsWith('ev_')&&!a.secret},
     {name:'Secrets',test:a=>!!a.secret}
   ];
 
@@ -2965,12 +2975,14 @@ function renderProfile(){
     row('ladder','Rank info',rankLabel(r.name),"openProfileView('rankinfo')")+
     row('shard','Shop',`${fmtN(userData.shards||0)} shards`,"openProfileView('shop')",'gold')+
     row('frame','Wardrobe',myTitleId()?esc(titleName(myTitleId())):frame?esc(frame.name):`${titlesEarned().length} title${titlesEarned().length!==1?'s':''} earned`,'openWardrobe()')+
+    (typeof nyProfileRows==='function'?nyProfileRows(row):'')+
     row('camera','Progress photos','On this phone only','openProgressPhotos()')+
     (userData.role==='trainer'?row('whistle','Trainer dashboard','Your clients',"openProfileView('trainer')"):'')+
     row('gear','Settings','Account, privacy, alerts','openSettings()')+`</div>`;
   h+=renderDevTools();
   h+=`<div class="pf-ver dim">Version ${APP_VERSION}</div>`;
   $('profileContent').innerHTML=h;
+  nyTickSoon();
 }
 
 // ═══════════ FRIENDS PAGE ═══════════
@@ -3424,6 +3436,7 @@ async function openProfileCard(uid){
       <div class="pc-stat"><div class="pc-stat-val">${u.workouts!=null?num(u.workouts):'?'}</div><div class="pc-stat-label">Workouts</div></div>
       <div class="pc-stat"><div class="pc-stat-val">${u.achievements?u.achievements.length:(u.achCount!=null?num(u.achCount):'—')}</div><div class="pc-stat-label">Badges</div></div>
     </div>`;
+    if(isFriend&&typeof friendVowsHtml==='function')h+=friendVowsHtml(u);
     if(isFriend){
       h+=`<div class="pc-friend-status">You're friends</div>`;
     }else{
@@ -5804,6 +5817,7 @@ function unlockItemRow(it){
 function unlockOrder(items){const r={title:0,tier:1,badge:2};return items.slice().sort((a,b)=>r[a.kind]-r[b.kind])}
 function showNextUnlock(){
   if(unlockState!=='idle'||!unlockQueue.length)return;
+  if($('nyRecord')){clearTimeout(unlockGather);unlockGather=setTimeout(()=>{unlockGather=null;showNextUnlock()},1000);return} // wait for the 2026 record to close
   unlockState='showing';unlockGen++;unlockBatch=unlockQueue.splice(0);unlockShownAt=Date.now();
   const gen=unlockGen;
   clearTimeout(unlockMax);unlockMax=setTimeout(()=>{if(gen===unlockGen)hideUnlock()},9000); // hard ceiling, whatever happens
