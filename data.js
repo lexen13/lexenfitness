@@ -4,11 +4,12 @@
 const APP_VERSION='1.33.0';
 const WELCOME_MESSAGE=`Welcome to Lexen Fitness! A Solo-Leveling inspired, gamified Fitness App to help friends and family stay motivated by giving fitness a game-like experience.\n\nThis app is developed by one person, and is very much still in the testing phase. Not everything will be perfect, but please bear with me. If you have any suggestions, feel free to pass them along as I continue to make this the best app that I can, before I actually have to start buying dev rights with Apple and Google.\n\nFeel free to share this with your own family and friends as we build a community that becomes healthier together!\n\n— Gavin (founder)`;
 const CHANGELOG=[
-  {version:'1.33.0',date:'Dec 2026',title:'Reawakening: your 2026 record and 2027 vows',blurb:'The New Year\'s event starts Dec 26. Look back at your year, then set up to three vows for 2027.',items:[
-    'From Dec 26: Your 2026 record plays the first time you open the app. Sessions, pounds moved, steps, your heaviest lifts and longest streak, with a card you can share',
-    'Vows: pick up to three goals for 2027 from Profile. Lift targets, bodyweight, sessions, steps or distance, week streaks, on-target calorie days, or your own',
+  {version:'1.33.0',date:'Dec 2026',title:'Reawakening: make your 2027 vows',blurb:'Vows are open now. Pick up to three goals for 2027 before the year turns. Your 2026 record arrives Dec 26.',items:[
+    'Vows: pick up to three goals for 2027 from Profile or the card on Home. Lift targets, bodyweight, sessions, steps or distance, week streaks, on-target calorie days, or your own',
+    'Progress starts counting on Jan 1, so set them now and think them over',
     'Most vows track themselves from what you log, with a pace line so you know if you are ahead or behind. Shards at 25, 50, 75 and 100%',
     'Vows are private unless you turn on sharing. You can change them until Jan 7, then they lock for the year',
+    'From Dec 26: Your 2026 record plays the first time you open the app. Sessions, pounds moved, steps, your heaviest lifts and longest streak, with a card you can share',
     'Two new event badges: Class of 2026 and First Vow']},
   {version:'1.32.4',date:'Nov 2026',title:'Unlock card fix',blurb:'The unlock card always goes away now, and See all shows everything you earned.',items:['Tap anywhere else, tap the ✕ or swipe up to clear an unlock card. It also leaves on its own after a few seconds','See all lists every badge and title from that card']},
   {version:'1.32.3',date:'Nov 2026',title:'Eight new Red Gates',blurb:'Red Gates now rotate through 15 challenges instead of 7, and your friends list shows when everyone last trained.',items:[

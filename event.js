@@ -4,7 +4,7 @@
 //  This file: the 2026 record and 2027 vows. The raid, track, countdown and
 //  shop come in v1.34.0.
 // ═══════════════════════════════════════════
-const NY={start:'2026-12-26',vowStart:'2027-01-01',lock:'2027-01-07',end:'2027-02-01',year:2027,recYear:2026};
+const NY={vowOpen:'2026-12-17',start:'2026-12-26',vowStart:'2027-01-01',lock:'2027-01-07',end:'2027-02-01',year:2027,recYear:2026};
 const VOW_MAX=3;
 const VOW_MILESTONES=[[25,10],[50,15],[75,20],[100,50]]; // [percent, shards]
 ICONS.barbell='<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>';
@@ -13,10 +13,11 @@ ICONS.target='<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>
 
 // ─────────────── dates ───────────────
 function nyPreview(){try{return isDev&&localStorage.getItem('lexen_nyPreview')==='1'}catch(e){return false}}
-function nyLive(){return nyPreview()||getTodayStr()>=NY.start}
+function nyLive(){return nyPreview()||getTodayStr()>=NY.start}               // the 2026 record
+function nyVowsOpen(){return nyPreview()||getTodayStr()>=NY.vowOpen}         // vows can be made
 function nyVowsLive(){return getTodayStr()>=NY.vowStart}           // progress counts from Jan 1
 function nyVowsLocked(){return getTodayStr()>NY.lock}               // no edits after Jan 7
-function nyHomeWindow(){return nyLive()&&getTodayStr()<=NY.lock}
+function nyHomeWindow(){return nyVowsOpen()&&getTodayStr()<=NY.lock}
 function localYear(iso){const d=new Date(iso);return isNaN(d)?0:d.getFullYear()}
 function yearFrac(){const s=new Date(NY.year,0,1).getTime(),e=new Date(NY.year+1,0,1).getTime();return Math.max(0,Math.min(1,(Date.now()-s)/(e-s)))}
 function daysLeftInYear(){const e=new Date(NY.year+1,0,1).getTime();return Math.max(1,Math.ceil((e-Date.now())/86400000))}
@@ -103,7 +104,7 @@ function recordCardSlide(R){
     <div class="rec-grid">${kv(fmtN(R.training),'Sessions')}${kv(R.volume?fmtBig(R.volume):'—','Pounds moved')}${kv(R.steps?fmtBig(R.steps):'—','Steps')}
       ${kv(R.streak+' wk','Best streak')}${kv(top&&top[1]?fmtN(top[1])+' '+tl[top[0]]:'—','Top lift')}${kv(R.badges,'Badges')}</div>
     <div class="wline"></div><div class="mist sm" style="text-align:center">LexenFitness, Class of 2026</div>`,'rec-card');
-  const canVow=nyLive()&&vowList().length<VOW_MAX;
+  const canVow=nyVowsOpen()&&vowList().length<VOW_MAX;
   return `<div class="rec-top">${card}
     <button class="btn-p rec-btn" onclick="event.stopPropagation();shareRecord2026()">${icon('share',18)} Share your record</button>
     ${canVow?`<button class="btn-s rec-btn ghost" onclick="event.stopPropagation();closeRecord2026();openVowsPage()">Make your 2027 vows</button>`
@@ -254,7 +255,7 @@ function canCheckIn(v){if(!nyVowsLive())return false;const m=getTodayStr().slice
 // Pay shards as vows cross 25/50/75/100%, and keep a % snapshot for friends' view
 let vowTickBusy=false;
 async function vowTick(){
-  if(vowTickBusy||!U||!nyLive())return;const list=vowList();if(!list.length)return;
+  if(vowTickBusy||!U||!nyVowsOpen())return;const list=vowList();if(!list.length)return;
   vowTickBusy=true;
   try{
     let shards=0,dirty=false;const msgs=[];
@@ -313,7 +314,7 @@ function renderVowsPage(){
       <div class="mist sm" style="text-align:center;margin-top:8px">${locked?'Sealing them is just for you. They are already locked.':'You can still change them until Jan 7 after sealing.'}</div>`;
     else h+=`<div class="mist sm vow-sealed">${icon('check',14)} Sealed ${D.sealedAt?new Date(D.sealedAt).toLocaleDateString('en-US',{month:'short',day:'numeric'}):''}</div>`;
   }
-  if(hasRecord2026())h+=`<button class="link vow-rec" onclick="openRecord2026()">${icon('cal',16)} Replay your 2026 record</button>`;
+  if(nyLive()&&hasRecord2026())h+=`<button class="link vow-rec" onclick="openRecord2026()">${icon('cal',16)} Replay your 2026 record</button>`;
   el.innerHTML=h;
 }
 function inVowsPage(){const s=$('sp-vows');return currentPage==='ranks'&&s&&s.classList.contains('active')}
@@ -459,7 +460,7 @@ function nyHomeCardHtml(){
 }
 function nyProfileRows(row){
   let h='';const list=vowList();
-  if(nyLive()||list.length){
+  if(nyVowsOpen()||list.length){
     const kept=list.filter(v=>vowProgress(v).done).length;
     const r=!list.length?(nyVowsLocked()?'Add one':'Make yours'):kept?`${kept} of ${list.length} kept`:`${list.length} set`;
     h+=row('vow','2027 vows',r,'openVowsPage()',!list.length?'gold':'');
