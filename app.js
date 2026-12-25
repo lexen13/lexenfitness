@@ -4911,6 +4911,19 @@ async function renderGuildActivity(){
 }
 let sesBlock=0;
 function startLogMode(){workoutView='log';buildWorkout();try{window.scrollTo(0,0)}catch(e){}}
+// v1.33.1: tap an exercise on Train to jump straight to its sets in log mode
+function logFromExercise(ei){
+  startLogMode();
+  requestAnimationFrame(()=>setTimeout(()=>{
+    const card=document.querySelector(`#dayContent .exercise[data-ei="${ei}"]`);if(!card)return;
+    const inputs=[...card.querySelectorAll('.sets-grid input[type=number]')];
+    const target=inputs.find(i=>!i.value)||inputs[0];
+    const top=card.getBoundingClientRect().top+window.scrollY-70;
+    try{window.scrollTo({top:Math.max(0,top),behavior:'smooth'})}catch(e){window.scrollTo(0,top)}
+    card.classList.add('ex-flash');setTimeout(()=>card.classList.remove('ex-flash'),1400);
+    if(target)try{target.focus({preventScroll:true})}catch(e){target.focus()}
+  },60));
+}
 function otherLogsHtml(){
   return `<div class="sec" style="margin-top:30px">Other logs</div><div class="li-list" style="margin-top:6px">
     <button class="li" onclick="openActivityLog()"><span class="ico">${icon('pulse',18)}</span><span class="t">Cardio or activity</span><span class="r">Runs, sports, steps</span><span class="chev">${icon('chev',16)}</span></button>
@@ -4951,7 +4964,7 @@ function renderTrainOverview(){
   }
   if(n){
     h+=`<button class="btn-p tr-start" onclick="startSession()">${icon('play',14)} Start session</button>
-      <div class="tr-start-sub"><span class="mist">Already trained?</span> <button class="link" onclick="startLogMode()">Log it without the timer</button></div>`;
+      <div class="tr-start-sub"><span class="mist">Already trained?</span> <button class="link" onclick="startLogMode()">Log it without the timer</button><span class="mist">, or tap an exercise.</span></div>`;
   }
   h+=`<div class="tr-list">`;
   dayBlocks(day).forEach(b=>{
@@ -4960,9 +4973,9 @@ function renderTrainOverview(){
       const ex=day.exercises[ei];const swapped=savedInputs[day.id+'_e'+ei+'_swap']||'';
       const hint=shortHint(swapped?{...ex,name:swapped}:ex,lastMap);
       h+=`<div class="tr-row"><span class="tr-code${b.idx.length>1?' lilac':''}">${esc(exCode(day,ei))}</span>
-        <div class="tr-info"><div class="tr-name">${esc(swapped||ex.name)}${swapped?'<span class="tr-tag">Swapped today</span>':''}</div>
-        <div class="mist sm">${ex.sets} × ${esc(ex.reps||'')}${ex.isTime?' sec':''}</div>
-        ${swapped?`<div class="dim sm">Plan says ${esc(ex.name)}</div>`:''}${ex.notes?`<div class="mist sm">${esc(ex.notes)}</div>`:''}${hint?`<div class="lilac sm">${esc(hint)}</div>`:''}</div>
+        <button class="tr-info tr-tap" onclick="logFromExercise(${ei})" aria-label="Log ${esc(swapped||ex.name)}"><span class="tr-name">${esc(swapped||ex.name)}${swapped?'<span class="tr-tag">Swapped today</span>':''}</span>
+        <span class="mist sm">${ex.sets} × ${esc(ex.reps||'')}${ex.isTime?' sec':''}</span>
+        ${swapped?`<span class="dim sm">Plan says ${esc(ex.name)}</span>`:''}${ex.notes?`<span class="mist sm">${esc(ex.notes)}</span>`:''}${hint?`<span class="lilac sm">${esc(hint)}</span>`:''}</button>
         ${ringBtn('more','Options for '+(swapped||ex.name),`openExerciseMenu(${di},${ei})`)}</div>`;
     });
     h+=`</div>`;

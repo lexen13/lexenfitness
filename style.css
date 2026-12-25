@@ -1891,3 +1891,8 @@ body.in-session .page{padding-bottom:200px}
 .ny-n-btn.ghost{background:none;margin-top:10px}
 .nav-item.ny-dot{position:relative}
 .nav-item.ny-dot::after{content:'';position:absolute;top:6px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px rgba(242,193,78,.8)}
+/* v1.33.1: tappable exercises on Train */
+.tr-tap{background:none;border:none;padding:0;margin:0;text-align:left;color:inherit;font:inherit;cursor:pointer;border-radius:8px;-webkit-tap-highlight-color:transparent}
+.tr-tap:active{opacity:.6}
+.tr-tap:focus-visible{outline:2px solid var(--accent2);outline-offset:4px}
+.exercise.ex-flash{box-shadow:0 0 0 2px var(--accent2),0 0 18px rgba(155,132,255,.45);transition:box-shadow .3s}

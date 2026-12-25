@@ -6,7 +6,8 @@ const WELCOME_MESSAGE=`Welcome to Lexen Fitness! A Solo-Leveling inspired, gamif
 const CHANGELOG=[
   {version:'1.33.1',date:'Dec 2026',title:'The vow countdown',blurb:'2027 is almost here. If you haven\'t made your vows, the System will make sure you know.',items:[
     'A countdown to 2027 sits on top of Home until your vows are sealed, then counts down to Jan 7 when they lock',
-    'A once-a-day System notice and a gold dot on Profile while your vows are unfinished']},
+    'A once-a-day System notice and a gold dot on Profile while your vows are unfinished',
+    'Train: tap any exercise to jump straight to its sets and log it, no timer needed']},
   {version:'1.33.0',date:'Dec 2026',title:'Reawakening: make your 2027 vows',blurb:'Vows are open now. Pick up to three goals for 2027 before the year turns. Your 2026 record arrives Dec 26.',items:[
     'Vows: pick up to three goals for 2027 from Profile or the card on Home. Lift targets, bodyweight, sessions, steps or distance, week streaks, on-target calorie days, or your own',
     'Progress starts counting on Jan 1, so set them now and think them over',
