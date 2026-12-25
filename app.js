@@ -762,6 +762,8 @@ function renderMissions(){
   const {mult}=getXpMultiplier();
   const xpOf=x=>Math.round(x*mult*(softCapped?0.25:1));
   let h=renderHomeHeader();
+  // ── New Year's vow countdown (v1.33.1): above the Daily Quest until vows are sealed ──
+  if(typeof nyHomeCardHtml==='function')h+=nyHomeCardHtml();
   // ── Daily Quest window ──
   const midnight=new Date();midnight.setHours(24,0,0,0);
   const left=midnight-Date.now(),hh=Math.floor(left/3600000),mm=Math.floor(left%3600000/60000);
@@ -783,8 +785,6 @@ function renderMissions(){
     <span class="gold">${allDone?`Bonus earned: +${xpOf(50)} XP`:`All ${missions.length}: +${xpOf(50)} XP`}</span></div>`;
   if(softCapped){const t=getAvailableTrial();q+=`<div class="hq-cap">Trial active. XP is at 25% until you pass ${esc(t?dayLabel(t.trial.name):'your trial')}.</div>`}
   h+=sysWin(q,'hq');
-  // ── New Year's event (v1.33) ──
-  if(typeof nyHomeCardHtml==='function')h+=nyHomeCardHtml();
   // ── Start the next workout ──
   const nd=nextProgramDay();
   const sesDay=sessionActive?(userData.program||[]).find(d=>d.id===sessionDayId):null;

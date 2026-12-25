@@ -1865,3 +1865,29 @@ body.in-session .page{padding-bottom:200px}
 .ach-celebration.show{top:0;transform:translate(-50%,calc(12px + env(safe-area-inset-top)));pointer-events:auto;visibility:visible;transition:transform .35s,visibility 0s}
 .ach-celebration:not(.show){transition:transform .35s,visibility 0s .35s}
 @media (prefers-reduced-motion:reduce){.ach-celebration,.ach-celebration.show{transition:none}}
+
+/* ═══════════ v1.33.1 — vow reminder ═══════════ */
+.ny-gold{color:var(--gold)!important}
+.ny-red{color:#FF8FA3!important}
+.ny-hero{margin-bottom:14px}
+.ny-hero .sys-edge,.ny-notice .sys-edge{background:linear-gradient(180deg,rgba(242,193,78,.95),rgba(155,123,255,.55))}
+.ny-notice.warn .sys-edge{background:linear-gradient(180deg,rgba(255,120,150,.9),rgba(242,193,78,.6))}
+.ny-cd{display:flex;justify-content:center;align-items:flex-start;gap:6px;margin:12px 0 6px}
+.ny-cd-c{text-align:center;min-width:62px}
+.ny-cd-n{font-size:38px;font-weight:700;color:var(--gold);line-height:1}
+.ny-cd-c .mist{font-size:11px;margin-top:4px}
+.ny-cd-s{font-family:var(--font-display);font-size:30px;color:var(--dim);line-height:1.1}
+.ny-hero-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font-size:14px}
+.ny-hero-btn{width:100%;margin-top:12px}
+.ny-notice{margin:2px 0 4px}
+.ny-notice .sys-win-body{padding:22px 20px}
+.ny-n-h{text-align:center;font-family:var(--font-display);font-size:25px;font-weight:700;margin-top:12px}
+.ny-n-lead{font-size:16px;line-height:1.45;text-align:center;margin-top:14px}
+.ny-n-p{font-size:14px;line-height:1.45;text-align:center;margin:8px 0 0}
+.ny-n-prog{margin-top:16px}
+.ny-n-pl{display:flex;justify-content:space-between;font-size:13px}
+.ny-n-prog .vow-bar{margin-top:6px}
+.ny-n-btn{width:100%;margin-top:16px}
+.ny-n-btn.ghost{background:none;margin-top:10px}
+.nav-item.ny-dot{position:relative}
+.nav-item.ny-dot::after{content:'';position:absolute;top:6px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px rgba(242,193,78,.8)}

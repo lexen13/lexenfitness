@@ -1,9 +1,12 @@
 // ═══════════════════════════════════════════
 //  LEXENFITNESS — DATA v4 (Solo Leveling)
 // ═══════════════════════════════════════════
-const APP_VERSION='1.33.0';
+const APP_VERSION='1.33.1';
 const WELCOME_MESSAGE=`Welcome to Lexen Fitness! A Solo-Leveling inspired, gamified Fitness App to help friends and family stay motivated by giving fitness a game-like experience.\n\nThis app is developed by one person, and is very much still in the testing phase. Not everything will be perfect, but please bear with me. If you have any suggestions, feel free to pass them along as I continue to make this the best app that I can, before I actually have to start buying dev rights with Apple and Google.\n\nFeel free to share this with your own family and friends as we build a community that becomes healthier together!\n\n— Gavin (founder)`;
 const CHANGELOG=[
+  {version:'1.33.1',date:'Dec 2026',title:'The vow countdown',blurb:'2027 is almost here. If you haven\'t made your vows, the System will make sure you know.',items:[
+    'A countdown to 2027 sits on top of Home until your vows are sealed, then counts down to Jan 7 when they lock',
+    'A once-a-day System notice and a gold dot on Profile while your vows are unfinished']},
   {version:'1.33.0',date:'Dec 2026',title:'Reawakening: make your 2027 vows',blurb:'Vows are open now. Pick up to three goals for 2027 before the year turns. Your 2026 record arrives Dec 26.',items:[
     'Vows: pick up to three goals for 2027 from Profile or the card on Home. Lift targets, bodyweight, sessions, steps or distance, week streaks, on-target calorie days, or your own',
     'Progress starts counting on Jan 1, so set them now and think them over',

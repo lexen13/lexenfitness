@@ -318,7 +318,7 @@ function renderVowsPage(){
   el.innerHTML=h;
 }
 function inVowsPage(){const s=$('sp-vows');return currentPage==='ranks'&&s&&s.classList.contains('active')}
-function refreshVowViews(){if(inVowsPage())renderVowsPage();if(currentPage==='profile')renderProfile();if(currentPage==='missions')renderMissions()}
+function refreshVowViews(){nyNavDot();if(inVowsPage())renderVowsPage();if(currentPage==='profile')renderProfile();if(currentPage==='missions')renderMissions()}
 
 // ─────────────── New / change a vow ───────────────
 let vowDraft=null;
@@ -449,14 +449,57 @@ function showVowCheck(){
 }
 
 // ─────────────── Home, Profile and friends ───────────────
+// ─────────────── "In your face" vow reminder (v1.33.1) ───────────────
+// Until vows are sealed (Dec 17 – Jan 7): a System window above the Daily Quest with a live
+// countdown, a gold dot on the Profile tab, and a once-a-day System notice on open.
+function nyNeedsVows(){if(!nyHomeWindow())return false;const list=vowList();return !list.length||!vowsDoc().sealed}
+function nyCdTarget(){return nyVowsLive()?new Date(2027,0,8):new Date(2027,0,1)} // lock ends at the end of Jan 7
+function nyCdParts(){const ms=Math.max(0,nyCdTarget()-Date.now());const m=Math.floor(ms/60000);return {d:Math.floor(m/1440),h:Math.floor(m/60)%24,m:m%60}}
+function nyCdHtml(){const p=nyCdParts(),z=n=>String(n).padStart(2,'0');
+  const cell=(v,k,c)=>`<div class="ny-cd-c"><div class="num ny-cd-n" data-cd="${c}">${z(v)}</div><div class="mist">${k}</div></div>`;
+  return `<div class="ny-cd" role="timer" aria-label="${p.d} days ${p.h} hours ${p.m} minutes">${cell(p.d,'days','d')}<span class="ny-cd-s" aria-hidden="true">:</span>${cell(p.h,'hours','h')}<span class="ny-cd-s" aria-hidden="true">:</span>${cell(p.m,'min','m')}</div>`}
+let nyCdTimer=null;
+function nyCdTick(){const p=nyCdParts(),z=n=>String(n).padStart(2,'0');let any=false;
+  document.querySelectorAll('[data-cd]').forEach(el=>{any=true;el.textContent=z(p[el.dataset.cd])});
+  document.querySelectorAll('.ny-cd').forEach(el=>el.setAttribute('aria-label',`${p.d} days ${p.h} hours ${p.m} minutes`));
+  if(!any){clearInterval(nyCdTimer);nyCdTimer=null}}
+function nyCdStart(){if(!nyCdTimer)nyCdTimer=setInterval(nyCdTick,20000)}
+function nyVowLine(){const n=vowList().length;return n?`${n} of ${VOW_MAX} set`:'0 of 3 set'}
 function nyHomeCardHtml(){
-  if(!nyHomeWindow())return'';
-  const list=vowList(),D=vowsDoc();
-  if(list.length&&D.sealed)return'';
-  const sub=!list.length?(nyVowsLive()?'Set up to three before Jan 7':'Set up to three. They go live on Jan 1')
-    :`${list.length} of ${VOW_MAX} set. Seal them before Jan 7`;
-  return `<button class="panel ny-home" onclick="openVowsPage()"><span class="vow-ic gold">${icon('vow',18)}</span>
-    <span class="t"><span class="ny-home-n">${list.length?'Finish your 2027 vows':'Make your 2027 vows'}</span><span class="mist sm">${sub}</span></span><span class="chev">${icon('chev',16)}</span></button>`;
+  nyNavDot();
+  if(!nyNeedsVows())return'';
+  const list=vowList(),live=nyVowsLive();
+  setTimeout(nyCdStart,0);
+  return sysWin(`<div class="sys-title ny-gold">[ ${live?'Vows lock in':'2027 in'} ]</div>${nyCdHtml()}
+    <div class="ny-hero-row"><span>Your 2027 vows</span><span class="num ny-gold">${list.length?nyVowLine()+', not sealed':nyVowLine()}</span></div>
+    <button class="btn-p ny-hero-btn" onclick="openVowsPage()">${list.length?'Finish my vows':'Make my vows'}</button>`,'ny-hero');
+}
+function nyNavDot(){const n=document.querySelector('.nav-item[data-page="profile"]');if(n)n.classList.toggle('ny-dot',nyNeedsVows())}
+function maybeVowNotice(){
+  if(!nyNeedsVows())return;
+  const today=getTodayStr();
+  try{if(localStorage.getItem('lexen_vowNotice')===today)return}catch(e){}
+  // On the record's first day it gets the spotlight; its last screen offers vows anyway
+  if(nyLive()&&!userData.nyRecordSeen&&hasRecord2026()&&getTodayStr()<NY.end)return;
+  nyWhenClear(()=>{if(!nyNeedsVows())return;try{localStorage.setItem('lexen_vowNotice',today)}catch(e){}showVowNotice()});
+}
+function showVowNotice(){
+  const list=vowList(),live=nyVowsLive();
+  const daysLeft=Math.max(0,Math.round((new Date(2027,0,7)-new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()))/86400000));
+  const body=live
+    ?`<div class="sys-title ny-red">[ Warning ]</div>
+      <div class="ny-n-h">${daysLeft===0?'Vows lock tonight.':`Vows lock in ${daysLeft} day${daysLeft!==1?'s':''}.`}</div>
+      <p class="mist ny-n-p">After Jan 7 they're locked in for the year. ${list.length?'Finish them while you can still change them.':'Make them while you can still change them.'}</p>
+      <div class="ny-n-prog"><div class="ny-n-pl"><span>Your vows</span><span class="num">${list.length} of ${VOW_MAX}${list.length?', not sealed':''}</span></div>
+        <div class="vow-bar"><div class="f" style="width:${Math.round(list.length/VOW_MAX*100)}%"></div></div></div>`
+    :`<div class="sys-title ny-gold">[ System notice ]</div>
+      <div class="ny-n-h">2027 is coming.</div>${nyCdHtml()}<div class="wline"></div>
+      <div class="ny-n-lead">${list.length?`You've set ${list.length} of ${VOW_MAX}. Seal them to lock in your start.`:'You haven\'t made your vows yet.'}</div>
+      <p class="mist ny-n-p">Name up to three goals for 2027. The System tracks them from Jan 1 and pays shards as you go.</p>`;
+  openSheet(`<div class="ny-notice ${live?'warn':''}">${sysWin(body+`
+    <button class="btn-p ny-n-btn" onclick="closeSheet();openVowsPage()">${list.length?'Finish my vows':'Make my vows'}</button>
+    <button class="btn-s ny-n-btn ghost" onclick="closeSheet()">Remind me tomorrow</button>`)}</div>`);
+  nyCdStart();
 }
 function nyProfileRows(row){
   let h='';const list=vowList();
@@ -481,6 +524,8 @@ function nyInit(){
   if(!U)return;
   try{maybeAutoRecord()}catch(e){console.warn(e)}
   try{maybeVowCheck()}catch(e){console.warn(e)}
+  try{maybeVowNotice()}catch(e){console.warn(e)}
+  try{nyNavDot()}catch(e){}
   setTimeout(()=>vowTick(),3000);
 }
 function devToggleNyPreview(){try{localStorage.setItem('lexen_nyPreview',nyPreview()?'0':'1')}catch(e){}toast('New Year preview '+(nyPreview()?'on':'off'));renderProfile()}
